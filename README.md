@@ -41,59 +41,21 @@ This release covers **passive user activity tracing**, **replay-based sample col
 
 ## Getting started
 
-### Environment and dependencies
-
-Use a Python 3.10 or 3.11 virtual environment. From the repository root, install the Python dependencies listed in [`requirements.txt`](requirements.txt).
+Use Python 3.10 or 3.11 and install dependencies from the repository root.
 
 ```sh
 python -m pip install -r requirements.txt
 ```
 
-- **Tracing and replay** use Windows-style ADB commands. Install Android Platform Tools, make `adb` available on your PATH, and use Python with Tk support. The target device needs USB debugging, the target app, and root access to run `tcpdump`. For OCR, check the Tesseract executable path in the collection scripts.
-- **Device identification** uses POSIX-style paths for device labels. Run the preprocessing scripts on Linux, macOS, or WSL. No connected device is needed for previously collected samples.
+**Tracing and replay** (Windows)  
+Use ADB, Tk, Tesseract, and a rooted Android device with USB debugging and `tcpdump`. In `traffic_collection/`, configure the device and app, create `recorded_path/`, then run `match_operation_v2.py` (`s` to start, `q` to save) followed by `test_playback.py`.
 
-### 1. Record and replay an activity
+**Device identification** (Linux, macOS, or WSL)  
+In `device_identification/`, set the data path and device lists for paired `pcap_data/` and `txt_data/` files.
 
-In `match_operation_v2.py`, set `device_name` to the serial shown by `adb devices`, set `app_name` to the Android package name, and choose a numeric `sequence_index` and `user`. From the repository root, run the following commands.
-
-```sh
-cd traffic_collection
-adb devices
-mkdir recorded_path
-python match_operation_v2.py
-```
-
-Enter `s` to start, perform the activity, then enter `q` to save the trace in `recorded_path/` and the graph in `wig/`. Set the replay device and app in `test_playback.py`, then run it from the same directory.
-
-```sh
-python test_playback.py
-```
-
-Replay writes matching captures and logs under `data_plus/train_data/` or `data_plus/test_data/` for recordings tagged `user3`. The default input-list mode reads `input/<app_name>.txt`. Only model-based text mutation requires Spark credentials.
-
-### 2. Identify devices
-
-From `device_identification/`, point `my_data_path` in `parse_raw_data_segment.py` to a directory containing paired `pcap_data/` and `txt_data/` trees. Keep the device ID immediately below each tree root and use matching file stems such as `<app>_<activity>_<tag>`. The parser expects Ethernet PCAPs with IPv4/TCP traffic for direction inference. Check the link type of captures made with `tcpdump -i any` before parsing.
-
-Set the device lists in the training and aggregation scripts to match the data. Each device needs at least as many test segments as the largest configured group size.
-
-```sh
-python parse_raw_data_segment.py
-python generate_task_profile.py
-```
-
-Add `app,activity,device` as the first line of the generated `task_profile_segment.txt` so the CSV readers retain the first data row. Then run the known-device evaluation.
-
-```sh
-python recognize_device_prototype_segment_1.py
-```
-
-For the **leave-one-device-out evaluation**, set the final `my_device_index_list` assignment in `raff_fallback_train.py` to `[0, 1, 2, 3, 4]` and use `../cross_result/fallback/` as `output_folder` in both scripts.
-
-```sh
-python raff_fallback_train.py
-python raff_fallback_merge_names.py
-```
+1. Run `parse_raw_data_segment.py` and `generate_task_profile.py` in order.
+2. Prepend `app,activity,device` to `task_profile_segment.txt`, then run `recognize_device_prototype_segment_1.py`.
+3. For leave-one-device-out evaluation, set the final `my_device_index_list` to `[0, 1, 2, 3, 4]` in `raff_fallback_train.py`. Run it before `raff_fallback_merge_names.py`, using `../cross_result/fallback/` as `output_folder` in both scripts.
 
 ## Dataset availability
 
