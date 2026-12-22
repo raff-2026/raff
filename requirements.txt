@@ -1,0 +1,17 @@
+# Shared
+numpy
+pandas
+
+# Android tracing and replay
+uiautomator2
+Pillow
+opencv-python
+pytesseract
+paddleocr
+paddlepaddle
+spark-ai-python
+
+# Device identification
+dpkt
+torch
+scikit-learn
