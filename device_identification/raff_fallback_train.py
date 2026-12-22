@@ -17,7 +17,7 @@ from sklearn.metrics import confusion_matrix, precision_score, recall_score
 MAX_LEN = 200
 # MAX_LEN = 300
 MIN_LEN = 50
-my_sample_path = r'/Users/jfli/PycharmProjects/happy_cross_device/samples_segment/'
+my_sample_path = r'./samples_segment/'
 
 # ----- ResNet-style 1D CNN Residual Block -----
 class ResidualBlock1D(nn.Module):

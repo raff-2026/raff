@@ -45,8 +45,7 @@ def run():
         file.writelines(task_list)
 
 if __name__ == '__main__':
-    my_sample_path = r'/Users/jfli/PycharmProjects/happy_cross_device/samples_segment/'
-    # my_output_file_name = r'task_profile.txt'
+    my_sample_path = r'./samples_segment/'
     my_output_file_name = r'task_profile_segment.txt'
     run()
     print('Done')

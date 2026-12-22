@@ -44,9 +44,7 @@ experiment_wig.prepare(globals(), 'data_plus')
 input_path = './input/'+ app_name + '.txt'
 
 try:
-    # 打开并读取文件中的所有行
     with open(input_path, 'r') as f:
-        # f.read().splitlines() 会读取整个文件并按行分割成一个列表
         input_lines = f.read().splitlines()
 except FileNotFoundError:
     print(f"错误: 文件 '{input_path}' 未找到。")
@@ -127,21 +125,14 @@ def find_widget_in_page_v2(recorded_widget_key, ui_list):
         return None
     best_match = None
     best_match_count = 0
-    # 获取录制控件的 XPath 字符串并拆分为各字段（过滤掉空字符串）
     rec_xpath = recorded_widget_key[4]
     rec_tokens = [token for token in rec_xpath.split("/*") if token.strip()]
     
     for widget in ui_list:
-        # 这里锁定控件增加一个特殊的选择：如果resourceID和ClassName一样，则直接锁定
-        # if widget[0][1] == recorded_widget_key[1] and widget[0][2] == recorded_widget_key[2] and recorded_widget_key[1] != '':
-        #     print("ResourceID YES!!!!!")
-        #     return widget
-        # 接下来匹配Xpath
         widget_key, widget_bound = widget
         cand_xpath = widget_key[4]
         cand_tokens = [token for token in cand_xpath.split("/*") if token.strip()]
         
-        # 从后向前逐个字段比较
         match_count = 0
         if len(rec_tokens) == len(cand_tokens):
             for i in range(1, min(len(rec_tokens), len(cand_tokens)) + 1):
@@ -149,8 +140,6 @@ def find_widget_in_page_v2(recorded_widget_key, ui_list):
                     match_count += 1
                 else:
                     continue
-        
-        # 如果连续匹配的字段数超过当前最好，并且超过录制 XPath 字段数的一半，就更新最佳匹配
         if match_count > best_match_count and match_count > (len(rec_tokens) * 0.8):
             best_match = widget
             best_match_count = match_count
@@ -344,38 +333,27 @@ def playback(json_filename):
                     
                     else:
                         found_xpath = widget_key[4]
-                        # print("XPATH!!!", found_xpath)
-
-                        # -------- 新增：尝试做相似控件变异 -----------
-                        # 1) 获取页面层级 XML -> UIElement list
+                      
                         xml_dump = d.dump_hierarchy()
                         root = ET.fromstring(xml_dump)
                         ui_tree = similar_controls.build_element_tree(root)
                         all_elems = similar_controls.flatten_ui_tree(ui_tree)
                         
-                        # 2) 分组
+                 
                         groups = similar_controls.group_similar_elements(all_elems)                    
-                        
-                        # 3) 找到 found 对应的 UIElement（需要匹配 bound 或 resourceId 来识别？）
-                        #    由于 find_widget_in_page_v2 返回的只是 (widget_key, widget_bound) 纯元组，
-                        #    我们需要在 all_elems 中找到同样 bound 的那个 UIElement。
+
                         candidate_elem = None
                         for e in all_elems:
                             xp_e = similar_controls.generate_xpath_lite(e)
                             if xp_e == found_xpath:
-                                # print("########", xp_e)
                                 candidate_elem = e
                                 break
-                        
-                        # 4) 如果在 group 里能找到 candidate_elem，就随机取一个做变异点击
+
                         if candidate_elem: 
                         
                             same_group = similar_controls.find_similar_in_groups(candidate_elem, groups)
-                            # print("!!!!!!!!!!!!!!!!", same_group)
                             if same_group and len(same_group) > 1:
-                                # 随机挑选同组内任意元素
-                                mutated_elem = random.choice(same_group)
-                                # 解析这个 mutated_elem 的 bound
+                                mutated_elem = random.choice(same_group)   
                                 b2 = similar_controls.get_bounds(mutated_elem)
                                 # Xpath
                                 found_xpath = similar_controls.generate_xpath_lite(mutated_elem)
@@ -385,7 +363,7 @@ def playback(json_filename):
                                     click_y = (top2 + bottom2) / 2
                                     print(f"【变异点击】操作 #{i}: 在相似控件上点击 ({click_x:.1f}, {click_y:.1f})")
 
-                        # 5) 点击
+                     
                         print("操作 #%d：点击最终控件位置 (%.1f, %.1f)" % (i, click_x, click_y))
                         d.click(click_x, click_y)
 

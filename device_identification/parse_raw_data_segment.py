@@ -92,7 +92,6 @@ def get_local_ip(path):
                 try:
                     eth = dpkt.ethernet.Ethernet(buf)
                 except:
-                    print('nima')
                     continue
                 ip = eth.data
 
@@ -133,7 +132,6 @@ def parse_pcap_segment(path):
                 try:
                     eth = dpkt.ethernet.Ethernet(buf)
                 except:
-                    print('nima')
                     continue
                 ip = eth.data
                 tcp = '0'
@@ -148,17 +146,15 @@ def parse_pcap_segment(path):
                 arrival_time = datetime.datetime.utcfromtimestamp(ts)+datetime.timedelta(hours=8)
                 if is_first_packet is True:
                     is_first_packet = False
-                    # start_time = arrival_time
+        
                 sport = 0
-                # a = hasattr(tcp,'ack')
+
                 if hasattr(tcp,'sport') is True:
                     sport = tcp.sport
                 dport = 0
                 if hasattr(tcp, 'dport') is True:
                     dport = tcp.dport
                 length = eth.__len__()
-                # if length == 17574:
-                #     print('nihao')
                 if src_ip == local_ip:
                     direction = 1
                 else:
@@ -171,8 +167,6 @@ def parse_pcap_segment(path):
                 all_packets.append([time, direction*length])
         except Exception as exc:
             print(exc)
-        # except dpkt.NeedData:
-        #     print(dpkt.NeedData)
 
     all_packets = np.array(all_packets)
     all_packets[:, 0] = all_packets[:, 0] - all_packets[0, 0]
@@ -247,8 +241,7 @@ def generate_sample(task_info):
     if force_generating is False and exists(output_file_name) is True:
         print('skip '+output_file_name)
         return 'no new file'
-    # operation_list = parse_log(log_file_name)
-    # operation_flow_list = parse_pcap_with_operation(pcap_file_name, operation_list)
+
     samples = parse_pcap_segment(pcap_file_name)
     with open(output_file_name, 'wb') as file:
         pickle.dump(samples, file)
@@ -292,17 +285,12 @@ def run():
 
 
 if __name__ == '__main__':
-    ### 多进程并行处理，进程数
     my_core_num = 5
-    # my_core_num = 1
-    ### 是否强制覆盖已有样本
-    # my_force_generating = False
     my_force_generating = True
     ### 原始数据目录
-    my_data_path = r'/Users/jfli/PycharmProjects/happy_cross_device/data/'
+    my_data_path = r'./data/'
     ### 样本输出目录
-    # my_output_path =  r'/Users/jfli/PycharmProjects/happy_cross_device/samples/'
-    my_output_path = r'/Users/jfli/PycharmProjects/happy_cross_device/samples_segment/'
+    my_output_path = r'./samples_segment/'
     if exists(my_output_path) is False:
         os.mkdir(my_output_path)
     run()
