@@ -2,13 +2,13 @@
 
 RAFF records how a user interacts with an Android app and replays those actions across devices to collect labeled traffic. At recognition time, it compares traffic segments with learned device prototypes and combines their predictions to identify the device that generated the traffic.
 
-This release covers **passive user activity tracing**, **replay-based sample collection**, and **device identification**. The downstream app fingerprinting models shown in Fig. 2 are outside this release.
+This release covers **passive user activity tracing**, **replay-based sample collection**, and **device identification**. The downstream app fingerprinting models shown in Fig. 1 are outside this release.
 
 ## Architecture
 
 [![RAFF records UI interactions, replays them across Android devices, and uses device identification to guide activity recognition.](assets/architecture.png)](assets/architecture.png)
 
-*Fig. 2. The architecture of RAFF.*
+*Fig. 1. The architecture of RAFF.*
 
 ## Repository structure
 
